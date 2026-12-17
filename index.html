@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>2026 중대부고 2학년 8반 이야기</title>
+  <meta name="description" content="2026 중대부고 2학년 8반 크리스마스 - 학급 뮤직비디오와 롤링페이퍼" />
+  <meta property="og:title" content="2026 중대부고 2학년 8반 이야기 🎄" />
+  <meta property="og:description" content="우리의 지난 1년을 돌아보며 · 우리 반 롤링페이퍼" />
+  <meta property="og:image" content="assets/bg-blur.jpg" />
+  <link rel="preload" href="assets/bg.webp" as="image" />
+  <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+
+  <script>
+    /* =====================================================================
+     *  ✏️ 선생님이 수정하는 곳은 여기뿐입니다
+     * ===================================================================== */
+    window.SITE_CONFIG = {
+      // 학급 뮤직비디오 유튜브 주소 (watch?v=, youtu.be/, shorts/ 모두 가능)
+      youtubeUrl: 'https://youtu.be/영상아이디',
+
+      // 롤링페이퍼 페이지 주소 (Firebase 연결된 롤링페이퍼 페이지)
+      // 같은 저장소 안에 두었다면 'rolling/index.html' 처럼 상대 경로도 됩니다.
+      rollingPaperUrl: '',
+
+      // 창밖 눈 효과
+      snowDensity: 1.0,  // 0.4 ~ 2.0
+      snowSpeed: 1.0     // 0.4 ~ 2.0
+    };
+  </script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      background: #161d29; color: #f8fafc; overflow: hidden;
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button { font: inherit; color: inherit; cursor: pointer; }
+
+    /* ---------- 상단 바 ---------- */
+    #top-nav {
+      position: fixed; inset: 0 0 auto 0; z-index: 40;
+      height: clamp(54px, 10vh, 76px);
+      padding: 0 clamp(12px, 2vw, 24px);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: linear-gradient(180deg, rgba(45,58,78,.9), rgba(34,46,66,.8));
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255,255,255,.16);
+      box-shadow: 0 6px 24px rgba(15,23,42,.35);
+    }
+    .brand {
+      display: flex; align-items: center; gap: 8px; background: none; border: 0; padding: 0;
+      font-weight: 700; font-size: clamp(13px, 1.5vw, 19px); letter-spacing: -.02em; white-space: nowrap;
+    }
+    .brand:hover .brand-text { color: #fde68a; }
+    .brand-text { color: #fffdf7; transition: color .2s; }
+    .nav-menu { display: flex; gap: 6px; }
+    .pill {
+      border: 0; border-radius: 999px; padding: 7px 14px; white-space: nowrap;
+      font-size: clamp(12px, 1vw, 14px); font-weight: 500;
+      background: transparent; color: #f1f5f9; transition: background .2s, color .2s;
+    }
+    .pill:hover { background: rgba(255,255,255,.15); }
+    .pill.active { background: #f1e5cc; color: #1e293b; font-weight: 700; }
+    .util-btn {
+      display: flex; align-items: center; gap: 4px; padding: 7px 12px; border-radius: 999px;
+      background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.2);
+      font-size: 12px; font-weight: 500; white-space: nowrap; transition: background .2s, transform .1s;
+    }
+    .util-btn:hover { background: rgba(255,255,255,.22); }
+    .util-btn:active { transform: scale(.95); }
+    @media (max-width: 860px) {
+      .nav-menu { display: none; }
+      .util-label { display: none; }
+    }
+
+    /* ---------- 무대 ---------- */
+    #stage { position: fixed; inset: clamp(54px, 10vh, 76px) 0 0 0; overflow: hidden; }
+    #stage-bg { position: fixed; inset: -40px; z-index: -1; background: url('assets/bg-blur.jpg') center / cover no-repeat; filter: blur(28px) brightness(.55); }
+    #camera-rig {
+      position: absolute; inset: 0;
+      transform-origin: 30% 22%;
+      transition: transform 2.6s cubic-bezier(.22,1,.36,1);
+      will-change: transform;
+    }
+    #camera-rig.cam-intro  { transform: scale(1.55) translate(3%, 2%); }
+    #camera-rig.cam-home   { transform: none; }
+
+    #bg-img { position: absolute; display: block; user-select: none; -webkit-user-drag: none; pointer-events: none; }
+    #snow-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 10; }
+
+    /* ---------- 클릭 영역 ---------- */
+    .hotspot {
+      position: absolute; z-index: 15; padding: 0;
+      background: transparent; border: 2px solid transparent;
+      transition: box-shadow .3s, border-color .3s, background-color .3s, transform .3s;
+    }
+    #hotspot-tablet { border-radius: 26px; transform: rotate(-1.6deg); }
+    #hotspot-card   { border-radius: 14px; transform: rotate(2.4deg); }
+    .hotspot:hover, .hotspot:focus-visible {
+      outline: none;
+      border-color: rgba(255,226,150,.85);
+      background-color: rgba(255,238,190,.06);
+      box-shadow: 0 0 32px rgba(255,214,120,.65), inset 0 0 18px rgba(255,226,150,.25);
+    }
+    #hotspot-tablet:hover, #hotspot-tablet:focus-visible { transform: rotate(-1.6deg) scale(1.012); }
+    #hotspot-card:hover,   #hotspot-card:focus-visible   { transform: rotate(2.4deg) scale(1.02); }
+    .hotspot-label {
+      position: absolute; left: 50%; bottom: -14px; transform: translate(-50%, 6px);
+      opacity: 0; pointer-events: none; white-space: nowrap;
+      padding: 6px 14px; border-radius: 999px; font-size: clamp(11px, .9vw, 13px); font-weight: 600;
+      color: #fff8e7; border: 1px solid rgba(255,224,153,.7); box-shadow: 0 8px 20px rgba(0,0,0,.45);
+      transition: opacity .25s, transform .25s;
+    }
+    #hotspot-tablet .hotspot-label { background: rgba(30,41,59,.92); }
+    #hotspot-card .hotspot-label   { background: rgba(138,38,32,.92); }
+    .hotspot:hover .hotspot-label, .hotspot:focus-visible .hotspot-label { opacity: 1; transform: translate(-50%, 0); }
+
+    #intro-veil {
+      position: fixed; inset: 0; z-index: 35; pointer-events: none; opacity: 0;
+      background: radial-gradient(circle at 35% 25%, rgba(255,255,255,.08), rgba(15,23,42,.45));
+      transition: opacity 1.1s ease;
+    }
+    #intro-veil.active { opacity: 1; }
+
+    /* 상단바 안내 문구 (예전 '눈 내리는 창가' 자리) */
+    .nav-hint {
+      display: flex; align-items: center; padding: 7px 14px; border-radius: 999px; white-space: nowrap;
+      font-size: clamp(11px, .95vw, 13px); color: #fef3c7;
+      background: rgba(15,23,42,.35); border: 1px solid rgba(253,230,138,.35);
+    }
+    .nav-hint .short { display: none; }
+    @media (max-width: 1360px) { .nav-hint .long { display: none; } .nav-hint .short { display: inline; } }
+    #hint-mobile {
+      display: none; position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 30;
+      max-width: 92vw; pointer-events: none; padding: 6px 16px; border-radius: 999px; font-size: 12px; white-space: nowrap;
+      background: rgba(30,41,59,.82); border: 1px solid rgba(255,255,255,.15);
+    }
+    @media (max-width: 860px) { #hint-mobile { display: block; } }
+
+    /* ---------- 인트로: 2026.03.03 → 2026.12.24 ---------- */
+    #intro {
+      position: fixed; inset: 0; z-index: 80; overflow: hidden; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+      background: #2d2540; transition: opacity 1.2s ease, transform 1.4s cubic-bezier(.22,1,.36,1);
+    }
+    #intro.hide { opacity: 0; transform: scale(1.08); pointer-events: none; }
+    #intro.gone { display: none; }
+    #intro-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    #intro .vignette { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,.45)); }
+    .intro-inner { position: relative; display: flex; flex-direction: column; align-items: center; gap: clamp(8px, 1.6vh, 16px); padding: 20px; }
+    .intro-school {
+      font-size: clamp(12px, 1.3vw, 16px); letter-spacing: .32em; font-weight: 600; color: rgba(255,255,255,.75);
+      opacity: 0; transform: translateY(8px); animation: fadeUp .9s .15s forwards;
+    }
+    .intro-date {
+      font-size: clamp(46px, 10vw, 136px); font-weight: 800; letter-spacing: -.02em; line-height: 1;
+      font-variant-numeric: tabular-nums; color: #fff;
+      text-shadow: 0 6px 30px rgba(0,0,0,.35);
+      opacity: 0; transform: translateY(10px); animation: fadeUp .9s .35s forwards;
+      transition: color .8s, text-shadow .8s;
+    }
+    .intro-date .dot { opacity: .55; margin: 0 .04em; }
+    .intro-date.tick { animation: tick .35s ease-out; opacity: 1; transform: none; }
+    .intro-date.final { color: #fde68a; text-shadow: 0 0 40px rgba(253,224,138,.7), 0 0 90px rgba(255,190,90,.45); }
+    .intro-dow { font-size: clamp(14px, 1.6vw, 20px); font-weight: 600; color: rgba(255,255,255,.8); min-height: 1.4em; }
+    .intro-caption {
+      min-height: 1.6em; font-size: clamp(15px, 2vw, 24px); font-weight: 600; color: #fff;
+      transition: opacity .45s ease, transform .45s ease;
+    }
+    .intro-caption.swap { opacity: 0; transform: translateY(8px); }
+    .intro-timeline { display: flex; gap: clamp(4px, .8vw, 10px); margin-top: clamp(10px, 2vh, 22px); }
+    .intro-timeline span {
+      width: clamp(24px, 4.4vw, 54px); padding-top: 8px; font-size: clamp(9px, .9vw, 12px); color: rgba(255,255,255,.45);
+      border-top: 3px solid rgba(255,255,255,.18); transition: color .4s, border-color .4s;
+    }
+    .intro-timeline span.on { color: #fff; border-color: #fde68a; }
+    .intro-merry {
+      font-size: clamp(20px, 3vw, 38px); font-weight: 800; color: #fffbeb; min-height: 1.3em;
+      opacity: 0; transform: translateY(12px) scale(.96); transition: opacity .8s ease, transform .8s cubic-bezier(.22,1,.36,1);
+    }
+    .intro-merry.show { opacity: 1; transform: none; }
+    .intro-skip {
+      position: absolute; right: clamp(14px, 3vw, 32px); bottom: clamp(14px, 3vh, 28px);
+      padding: 8px 16px; border-radius: 999px; font-size: 13px; font-weight: 600;
+      background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.3); color: #fff;
+    }
+    .intro-skip:hover { background: rgba(255,255,255,.22); }
+    @keyframes fadeUp { to { opacity: 1; transform: none; } }
+    @keyframes tick { 0% { transform: translateY(-6px) scale(1.04); } 100% { transform: none; } }
+
+    /* ---------- 모달 공통 ---------- */
+    .modal {
+      position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center;
+      padding: clamp(10px, 2.5vw, 28px);
+      background: rgba(2,6,23,.8); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      opacity: 0; pointer-events: none; transition: opacity .28s ease;
+    }
+    .modal.open { opacity: 1; pointer-events: auto; }
+    .panel {
+      position: relative; width: 100%; display: flex; flex-direction: column; gap: 12px;
+      padding: clamp(12px, 1.6vw, 20px); border-radius: 26px;
+      background: linear-gradient(135deg, #2b3648, #171f2c);
+      border: 2px solid rgba(253,230,138,.6); box-shadow: 0 30px 80px rgba(0,0,0,.55);
+      transform: scale(.95) translateY(10px); transition: transform .3s cubic-bezier(.22,1,.36,1);
+    }
+    .modal.open .panel { transform: none; }
+    .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 0 4px; }
+    .panel-title { display: flex; align-items: center; gap: 10px; }
+    .panel-title h2 { margin: 0; font-size: clamp(15px, 1.6vw, 19px); color: #fffdf7; }
+    .panel-title p  { margin: 2px 0 0; font-size: 12px; color: #cbd5e1; }
+    .panel-title .emoji { font-size: 24px; }
+    .head-actions { display: flex; gap: 8px; }
+    .btn-close {
+      display: flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 999px;
+      background: #b93c31; border: 1px solid rgba(253,230,138,.5); color: #fff; font-weight: 700; font-size: 13px;
+    }
+    .btn-close:hover { background: #cc4539; }
+    .btn-ghost {
+      display: flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; text-decoration: none;
+      background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2); color: #fde68a; font-weight: 600; font-size: 13px;
+    }
+    .btn-ghost:hover { background: rgba(255,255,255,.18); }
+    .frame-box {
+      position: relative; width: 100%; border-radius: 18px; overflow: hidden;
+      background: #0f172a; border: 1px solid rgba(255,255,255,.15);
+    }
+    .frame-box iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #fff; }
+    #video-modal .panel { max-width: 1000px; }
+    #video-modal .frame-box { aspect-ratio: 16 / 9; }
+    #video-modal iframe { background: #000; }
+    #rp-modal .panel { max-width: 1100px; height: min(92vh, 900px); }
+    #rp-modal .frame-box { flex: 1; min-height: 0; }
+    .empty-msg {
+      position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 6px; padding: 20px; text-align: center; color: #cbd5e1; font-size: 14px;
+    }
+    .empty-msg strong { color: #fffdf7; font-size: 16px; }
+    .spinner {
+      width: 34px; height: 34px; border-radius: 50%;
+      border: 3px solid rgba(253,230,138,.25); border-top-color: #fde68a; animation: spin 1s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (max-width: 600px) {
+      #rp-modal { padding: 0; }
+      #rp-modal .panel { height: 100%; max-height: none; border-radius: 0; border: 0; }
+      .btn-ghost .label { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #camera-rig { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <header id="top-nav">
+    <button id="brand-btn" class="brand" type="button">
+      <span>🎄</span><span class="brand-text">2026 중대부고 2학년 8반 이야기</span><span style="color:#fde68a">✨</span>
+    </button>
+    <nav class="nav-menu" aria-label="주요 메뉴">
+      <button class="pill active" type="button" data-nav="home">🏠 홈</button>
+      <button class="pill" type="button" data-nav="movie">🎬 학급 뮤비</button>
+      <button class="pill" type="button" data-nav="rolling">💌 롤링페이퍼</button>
+      <div class="nav-hint" aria-hidden="true"><span class="long">✨ 태블릿을 누르면 1년 추억 영상이 재생되고, 카드를 누르면 롤링페이퍼가 열립니다.</span><span class="short">✨ 태블릿 = 학급 뮤비 · 카드 = 롤링페이퍼</span></div>
+    </nav>
+    <button id="replay-intro-btn" class="util-btn" type="button">🎬 <span class="util-label">인트로 다시보기</span></button>
+  </header>
+
+  <div id="stage-bg"></div>
+  <div id="intro-veil"></div>
+
+  <!-- 인트로: 2026.03.03 → 2026.12.24 -->
+  <div id="intro" class="gone" role="img" aria-label="2026년 3월 3일부터 12월 24일까지 날짜가 흘러가는 인트로">
+    <canvas id="intro-canvas"></canvas>
+    <div class="vignette"></div>
+    <div class="intro-inner">
+      <div class="intro-school">2026 중대부고 2학년 8반</div>
+      <div id="intro-date" class="intro-date"></div>
+      <div id="intro-dow" class="intro-dow"></div>
+      <div id="intro-caption" class="intro-caption"></div>
+      <div id="intro-timeline" class="intro-timeline"></div>
+      <div id="intro-merry" class="intro-merry">🎄 Merry Christmas, 우리 반! 🎄</div>
+    </div>
+    <button id="intro-skip" class="intro-skip" type="button">건너뛰기 ⏭</button>
+  </div>
+
+  <main id="stage">
+    <div id="camera-rig" class="cam-home">
+      <img id="bg-img" src="assets/bg.webp" alt="창밖에 눈이 내리는 교실 책상 위 태블릿과 롤링페이퍼 카드 일러스트" />
+      <canvas id="snow-canvas"></canvas>
+      <button id="hotspot-tablet" class="hotspot" type="button" aria-label="학급 뮤직비디오 재생">
+        <span class="hotspot-label">🎬 우리의 지난 1년을 돌아보며 (클릭하여 재생)</span>
+      </button>
+      <button id="hotspot-card" class="hotspot" type="button" aria-label="우리 반 롤링페이퍼 열기">
+        <span class="hotspot-label">💌 우리 반 롤링페이퍼 열기</span>
+      </button>
+    </div>
+    <div id="hint-mobile">✨ 태블릿 = 학급 뮤비 · 카드 = 롤링페이퍼</div>
+  </main>
+
+  <!-- 학급 뮤비 팝업 -->
+  <section id="video-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="video-title" aria-hidden="true">
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">
+          <span class="emoji">🎬</span>
+          <div><h2 id="video-title">우리의 지난 1년을 돌아보며</h2><p>2026 중대부고 2학년 8반 학급 뮤비</p></div>
+        </div>
+        <button class="btn-close" type="button" data-close>← 다시 돌아가기</button>
+      </div>
+      <div class="frame-box">
+        <div id="video-empty" class="empty-msg">
+          <span style="font-size:36px">🎞️</span>
+          <strong>아직 뮤직비디오 링크가 등록되지 않았어요</strong>
+          <span>index.html 위쪽 SITE_CONFIG의 youtubeUrl에 유튜브 주소를 넣어주세요.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 롤링페이퍼 팝업 -->
+  <section id="rp-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="rp-title" aria-hidden="true">
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">
+          <span class="emoji">💌</span>
+          <div><h2 id="rp-title">우리 반 롤링페이퍼</h2><p>친구들에게 따뜻한 마음을 전해볼까요?</p></div>
+        </div>
+        <div class="head-actions">
+          <a id="rp-newtab" class="btn-ghost" href="#" target="_blank" rel="noopener">↗ <span class="label">새 창으로 열기</span></a>
+          <button class="btn-close" type="button" data-close>✕ 닫기</button>
+        </div>
+      </div>
+      <div class="frame-box">
+        <div id="rp-status" class="empty-msg"><div class="spinner"></div><span>롤링페이퍼를 불러오는 중…</span></div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+  (function () {
+    'use strict';
+    var CFG = window.SITE_CONFIG || {};
+    var $ = function (id) { return document.getElementById(id); };
+
+    /* ---------- 그림 좌표 (정규화 0~1, assets/bg.webp 2720×1290 기준) ---------- */
+    var HOTSPOTS = {
+      tablet: { x0: 0.098, y0: 0.202, x1: 0.533, y1: 0.885 },
+      card:   { x0: 0.672, y0: 0.225, x1: 0.897, y1: 0.822 }
+    };
+    // 눈이 생성되는 범위 (유리창 영역 바깥 상자) — 실제로 보이는 곳은 snow-mask.png 가 결정
+    var SNOW_BOX = { x0: 0.06, x1: 0.535, y0: 0.0, y1: 0.49 };
+
+    var stage = $('stage'), rig = $('camera-rig'), bg = $('bg-img');
+    var canvas = $('snow-canvas'), ctx = canvas.getContext('2d');
+    var tablet = $('hotspot-tablet'), card = $('hotspot-card');
+    var mask = new Image(); var maskReady = false;
+    mask.onload = function () { maskReady = true; };
+    mask.src = 'assets/snow-mask.png';
+
+    var debug = /[?&]snowdebug/.test(location.search);
+
+    /* 그림 배치: 가로 화면은 꽉 채우고(cover), 세로 화면은 태블릿~카드가 다 보이도록 맞춤 */
+    var rect = { x: 0, y: 0, w: 1, h: 1, cw: 1, ch: 1 };
+    function layout() {
+      var cw = stage.clientWidth || innerWidth, ch = stage.clientHeight || innerHeight;
+      var W = bg.naturalWidth || 2720, H = bg.naturalHeight || 1290;
+      var cover = Math.max(cw / W, ch / H);
+      var focus = cw / (0.86 * W);           // 가로 86% 영역이 화면 폭에 들어가는 배율
+      var contain = Math.min(cw / W, ch / H);
+      var s = Math.min(cover, Math.max(focus, contain));
+      var w = W * s, h = H * s;
+      rect = { x: (cw - w) / 2, y: (ch - h) / 2, w: w, h: h, cw: cw, ch: ch };
+      if (h > ch) rect.y = (ch - h) * 0.3; // 위아래가 잘릴 땐 창문 쪽을 조금 더 보여줌
+
+      bg.style.left = rect.x + 'px'; bg.style.top = rect.y + 'px';
+      bg.style.width = w + 'px'; bg.style.height = h + 'px';
+      place(tablet, HOTSPOTS.tablet); place(card, HOTSPOTS.card);
+
+      var dpr = Math.min(devicePixelRatio || 1, 2);
+      canvas.width = Math.round(cw * dpr); canvas.height = Math.round(ch * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    function place(el, r) {
+      el.style.left = (rect.x + r.x0 * rect.w) + 'px';
+      el.style.top = (rect.y + r.y0 * rect.h) + 'px';
+      el.style.width = ((r.x1 - r.x0) * rect.w) + 'px';
+      el.style.height = ((r.y1 - r.y0) * rect.h) + 'px';
+    }
+
+    /* ---------- 창밖 눈 ---------- */
+    var density = clamp(+CFG.snowDensity || 1, 0.4, 2), speed = clamp(+CFG.snowSpeed || 1, 0.4, 2);
+    function clamp(v, a, b) { return Math.min(b, Math.max(a, v)); }
+    var flakes = [];
+    var COUNT = Math.round(140 * density);
+    for (var i = 0; i < COUNT; i++) flakes.push(newFlake(true));
+    function newFlake(anywhere) {
+      var d = Math.random();
+      return {
+        x: SNOW_BOX.x0 + Math.random() * (SNOW_BOX.x1 - SNOW_BOX.x0),
+        y: anywhere ? SNOW_BOX.y0 + Math.random() * (SNOW_BOX.y1 - SNOW_BOX.y0) : SNOW_BOX.y0 - Math.random() * 0.05,
+        r: 1.1 + d * 2.6,                     // 가까운 눈일수록 크고
+        vy: 0.0006 + d * 0.0011,              // 빠르고
+        vx: 0.00012 + (Math.random() - 0.5) * 0.0002,
+        sway: 0.0002 + Math.random() * 0.0004,
+        freq: 0.012 + Math.random() * 0.016,
+        ph: Math.random() * Math.PI * 2,
+        a: 0.55 + d * 0.4
+      };
+    }
+    var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var last = performance.now();
+    function frame(now) {
+      var dt = Math.min(3, (now - last) / 16.67); last = now;
+      var cw = rect.cw, ch = rect.ch;
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.clearRect(0, 0, cw, ch);
+      if (maskReady) {
+        var sc = Math.max(0.5, rect.w / 1440);
+        ctx.fillStyle = '#fff';
+        for (var i = 0; i < flakes.length; i++) {
+          var f = flakes[i];
+          if (!reduced) {
+            f.ph += f.freq * speed * dt;
+            f.y += f.vy * speed * dt;
+            f.x += (f.vx + Math.sin(f.ph) * f.sway) * speed * dt;
+            if (f.y > SNOW_BOX.y1) flakes[i] = f = newFlake(false);
+            if (f.x > SNOW_BOX.x1) f.x = SNOW_BOX.x0;
+          }
+          var px = rect.x + f.x * rect.w, py = rect.y + f.y * rect.h;
+          ctx.globalAlpha = f.a;
+          ctx.beginPath(); ctx.arc(px, py, Math.max(1, f.r * sc), 0, 6.2832); ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        if (debug) { ctx.fillStyle = 'rgba(255,0,200,.35)'; ctx.fillRect(0, 0, cw, ch); }
+        // 유리창 마스크 밖(실내·창틀·커튼·태블릿)은 모두 지움
+        ctx.globalCompositeOperation = 'destination-in';
+        ctx.drawImage(mask, rect.x, rect.y, rect.w, rect.h);
+        ctx.globalCompositeOperation = 'source-over';
+      }
+      requestAnimationFrame(frame);
+    }
+
+    /* ---------- 카메라 / 메뉴 ---------- */
+    function setNav(name) {
+      document.querySelectorAll('.pill').forEach(function (b) { b.classList.toggle('active', b.dataset.nav === name); });
+    }
+    function cam(cls) { rig.classList.remove('cam-intro', 'cam-home'); rig.classList.add(cls); }
+    function goHome() { cam('cam-home'); setNav('home'); }
+
+    /* ---------- 인트로: 2026.03.03 에서 2026.12.24 까지 ---------- */
+    var Intro = (function () {
+      var el = $('intro'), dateEl = $('intro-date'), dowEl = $('intro-dow'), capEl = $('intro-caption');
+      var tlEl = $('intro-timeline'), merryEl = $('intro-merry'), cv = $('intro-canvas'), c = cv.getContext('2d');
+      var START = new Date(2026, 2, 3), END = new Date(2026, 11, 24);
+      var TOTAL = Math.round((END - START) / 864e5);           // 296일
+      var DOW = ['일', '월', '화', '수', '목', '금', '토'];
+      var SEASONS = [
+        { key: 'spring', months: [3, 4, 5],  cap: '🌸 처음 만난 봄, 새 교실 새 친구들',     top: [45, 37, 72],  bot: [150, 84, 120] },
+        { key: 'summer', months: [6, 7, 8],  cap: '☀️ 뜨거웠던 여름, 함께 웃고 함께 달린 날들', top: [14, 54, 66],  bot: [44, 122, 92] },
+        { key: 'autumn', months: [9, 10, 11], cap: '🍂 깊어가는 가을, 조금 더 가까워진 우리',   top: [48, 28, 22],  bot: [160, 78, 34] },
+        { key: 'winter', months: [12],       cap: '❄️ 그리고 겨울, 우리의 크리스마스',        top: [12, 19, 36],  bot: [36, 52, 82] }
+      ];
+      for (var mth = 3; mth <= 12; mth++) { var sp = document.createElement('span'); sp.textContent = mth + '월'; tlEl.appendChild(sp); }
+      var tlSpans = tlEl.children;
+
+      var raf = 0, t0 = 0, lastDay = -1, curSeason = -1, parts = [], phase = 'idle', timers = [], W = 0, H = 0;
+      function seasonOf(m) { for (var i = 0; i < SEASONS.length; i++) if (SEASONS[i].months.indexOf(m) >= 0) return i; return 3; }
+      function pad(n) { return (n < 10 ? '0' : '') + n; }
+      function lerp(a, b, t) { return a + (b - a) * t; }
+      function mix(a, b, t) { return 'rgb(' + [0, 1, 2].map(function (i) { return Math.round(lerp(a[i], b[i], t)); }).join(',') + ')'; }
+
+      function setDay(i) {
+        var d = new Date(START.getFullYear(), START.getMonth(), START.getDate() + i);
+        var m = d.getMonth() + 1;
+        dateEl.innerHTML = d.getFullYear() + '<span class="dot">.</span>' + pad(m) + '<span class="dot">.</span>' + pad(d.getDate());
+        dowEl.textContent = DOW[d.getDay()] + '요일';
+        for (var k = 0; k < tlSpans.length; k++) tlSpans[k].classList.toggle('on', k + 3 <= m);
+        var s = seasonOf(m);
+        if (s !== curSeason) {
+          var changed = curSeason >= 0; curSeason = s;
+          if (changed) parts.forEach(function (q) { q.dying = true; });   // 지난 계절 파티클은 서서히 사라짐
+        }
+        // 계절 배경색: 달 안에서도 부드럽게 이어지도록 다음 계절 색과 섞음
+        var monthPos = (m - 3) + (d.getDate() - 1) / 31;           // 0 ~ 9.8
+        var sIdx = Math.min(3, Math.floor(monthPos / 3)), within = (monthPos - sIdx * 3) / 3;
+        var A = SEASONS[sIdx], B = SEASONS[Math.min(3, sIdx + 1)], tt = sIdx === 3 ? 0 : Math.max(0, (within - 0.8) / 0.2);
+        el.style.background = 'linear-gradient(180deg,' + mix(A.top, B.top, tt) + ' 0%,' + mix(A.bot, B.bot, tt) + ' 100%)';
+      }
+
+      /* 계절 파티클: 꽃잎 → 반딧불 → 낙엽 → 눈 */
+      function spawn(top) {
+        var k = SEASONS[curSeason < 0 ? 0 : curSeason].key, p = { k: k, x: Math.random() * W, rot: Math.random() * 6.28, vr: (Math.random() - .5) * .05, ph: Math.random() * 6.28, fa: top ? 1 : 0 };
+        if (k === 'summer') { p.y = top ? H + 10 : Math.random() * H; p.vy = -(.2 + Math.random() * .5); p.vx = (Math.random() - .5) * .4; p.s = 1.5 + Math.random() * 2.5; }
+        else { p.y = top ? -20 : Math.random() * H; p.vy = .6 + Math.random() * 1.4; p.vx = (k === 'winter' ? -.2 : .5) + Math.random() * .8; p.s = k === 'winter' ? 1.2 + Math.random() * 2.8 : 5 + Math.random() * 6; }
+        if (k === 'autumn') p.col = ['#e8792b', '#c9481f', '#f2b13b', '#a3361b'][Math.floor(Math.random() * 4)];
+        if (k === 'spring') p.col = ['#ffd1dc', '#ffb7c9', '#fff0f4'][Math.floor(Math.random() * 3)];
+        return p;
+      }
+      function drawParts(dt) {
+        c.clearRect(0, 0, W, H);
+        for (var i = 0; i < parts.length; i++) {
+          var p = parts[i];
+          p.ph += .03 * dt; p.rot += p.vr * dt;
+          p.x += (p.vx + Math.sin(p.ph) * .5) * dt; p.y += p.vy * dt;
+          if (p.dying) { p.fa -= .05 * dt; if (p.fa <= 0) { parts[i] = spawn(false); continue; } }
+          else if (p.fa < 1) p.fa = Math.min(1, p.fa + .04 * dt);
+          if (p.y > H + 30 || p.y < -40 || p.x > W + 30 || p.x < -30) { parts[i] = spawn(true); continue; }
+          c.save(); c.translate(p.x, p.y); c.rotate(p.rot);
+          if (p.k === 'spring') { c.fillStyle = p.col; c.globalAlpha = .85 * p.fa; c.beginPath(); c.ellipse(0, 0, p.s, p.s * .55, 0, 0, 6.283); c.fill(); }
+          else if (p.k === 'autumn') { c.fillStyle = p.col; c.globalAlpha = .9 * p.fa; c.beginPath(); c.moveTo(0, -p.s); c.quadraticCurveTo(p.s * .9, 0, 0, p.s); c.quadraticCurveTo(-p.s * .9, 0, 0, -p.s); c.fill(); }
+          else if (p.k === 'summer') { c.globalAlpha = (.45 + .45 * Math.sin(p.ph * 2)) * p.fa; c.fillStyle = '#f7ff9e'; c.shadowColor = '#e9ff6a'; c.shadowBlur = 12; c.beginPath(); c.arc(0, 0, p.s, 0, 6.283); c.fill(); }
+          else { c.globalAlpha = .9 * p.fa; c.fillStyle = '#fff'; c.beginPath(); c.arc(0, 0, p.s, 0, 6.283); c.fill(); }
+          c.restore();
+        }
+      }
+      function resize() {
+        var dpr = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight;
+        cv.width = W * dpr; cv.height = H * dpr; c.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      /* ===== 인트로에 나오는 우리 반 일정 (to 가 있으면 기간) ===== */
+      var MILESTONES = [
+        { from: '03-03',               cap: '🌸 입학식 · 개학식' },
+        { from: '04-21', to: '04-27',  cap: '📝 1학기 중간고사' },
+        { from: '04-28', to: '04-30',  cap: '🚌 소규모테마여행' },
+        { from: '05-15',               cap: '🏃 PAPS 학생건강체력평가' },
+        { from: '05-20',               cap: '⚽ 스포츠어울림한마당' },
+        { from: '07-01', to: '07-07',  cap: '📝 1학기 기말고사' },
+        { from: '07-20',               cap: '☀️ 여름방학식 · 리더십 클래스' },
+        { from: '08-14',               cap: '🎒 2학기 개학식' },
+        { from: '10-01', to: '10-08',  cap: '📝 2학기 중간고사' },
+        { from: '11-02',               cap: '🌙 별밤캠프' },
+        { from: '12-09', to: '12-15',  cap: '📝 2학기 기말고사' }
+      ];
+      var FINAL_CAP = '❄️ 그리고, 우리의 크리스마스';
+      function dayIdx(md) { var a = md.split('-'); return Math.round((new Date(2026, +a[0] - 1, +a[1]) - START) / 864e5); }
+
+      // 일정 사이는 빠르게 지나가고, 일정에서는 잠깐 머묾 (기간 일정은 하루씩 넘어감)
+      var SEG = [];
+      (function build() {
+        var cur = 0;
+        MILESTONES.forEach(function (m, i) {
+          var a = dayIdx(m.from), b = m.to ? dayIdx(m.to) : a;
+          if (a > cur) SEG.push({ from: cur, to: a, ms: Math.min(520, 240 + (a - cur) * 4), ease: 'io' });
+          SEG.push({ from: a, to: b, ms: i === 0 ? 1100 : (b > a ? 540 + (b - a) * 38 : 620), cap: m.cap, ease: 'lin' });
+          cur = b;
+        });
+        SEG.push({ from: cur, to: TOTAL, ms: 1400, cap: FINAL_CAP, ease: 'out' });   // 12/24 로 천천히 도착
+      })();
+      var EASE = {
+        io: function (t) { return t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; },
+        lin: function (t) { return t; },
+        out: function (t) { return 1 - Math.pow(1 - t, 2.4); }
+      };
+      var segI = 0, segT0 = 0, shownCap = '';
+      function showCap(text) {
+        if (text === shownCap) return; shownCap = text;
+        capEl.classList.add('swap');
+        setTimeout(function () { capEl.textContent = text; capEl.classList.remove('swap'); }, 160);
+      }
+      var lastT = 0;
+      function loop(now) {
+        var dt = Math.min(3, (now - lastT) / 16.67); lastT = now;
+        if (phase === 'run') {
+          var sg = SEG[segI];
+          if (sg.cap) showCap(sg.cap);
+          var t = Math.min(1, (now - segT0) / sg.ms);
+          var day = Math.round(sg.from + (sg.to - sg.from) * EASE[sg.ease](t));
+          if (day !== lastDay) {
+            lastDay = day; setDay(day);
+            if (sg.cap) { dateEl.classList.remove('tick'); void dateEl.offsetWidth; dateEl.classList.add('tick'); }
+          }
+          if (t >= 1) {
+            if (segI < SEG.length - 1) { segI++; segT0 = now; }
+            else finale();
+          }
+        }
+        drawParts(dt);
+        raf = requestAnimationFrame(loop);
+      }
+      function finale() {
+        phase = 'final'; dateEl.classList.add('final'); merryEl.classList.add('show');
+        timers.push(setTimeout(reveal, 1600));
+      }
+      function reveal() {
+        if (phase === 'reveal' || phase === 'idle') return;
+        phase = 'reveal'; timers.forEach(clearTimeout); timers = [];
+        lastDay = TOTAL; setDay(TOTAL); dateEl.classList.add('final'); merryEl.classList.add('show');
+        // 창가에 가까이 있던 카메라가 책상 전체로 빠지며 메인 화면이 열림
+        rig.style.transition = 'none'; cam('cam-intro'); $('intro-veil').classList.add('active');
+        void rig.offsetWidth; rig.style.transition = '';
+        el.classList.add('hide');
+        timers.push(setTimeout(function () { cam('cam-home'); $('intro-veil').classList.remove('active'); }, 250));
+        timers.push(setTimeout(function () { el.classList.add('gone'); cancelAnimationFrame(raf); phase = 'idle'; }, 1400));
+      }
+      function play() {
+        timers.forEach(clearTimeout); timers = []; cancelAnimationFrame(raf);
+        closeAll(); goHome();
+        el.classList.remove('gone', 'hide'); dateEl.classList.remove('final', 'tick'); merryEl.classList.remove('show');
+        // 처음 등장 애니메이션 다시 실행
+        [dateEl, el.querySelector('.intro-school')].forEach(function (n) { n.style.animation = 'none'; void n.offsetWidth; n.style.animation = ''; });
+        curSeason = -1; lastDay = 0; setDay(0); resize();
+        parts = []; for (var i = 0; i < 70; i++) parts.push(spawn(false));
+        phase = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'final' : 'run';
+        t0 = lastT = segT0 = performance.now(); segI = 0; shownCap = ''; capEl.textContent = '';
+        if (phase === 'final') { setDay(TOTAL); showCap(FINAL_CAP); finale(); }
+        raf = requestAnimationFrame(loop);
+        el.focus && el.focus();
+      }
+      el.addEventListener('click', reveal);
+      addEventListener('keydown', function (e) { if ((e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') && (phase === 'run' || phase === 'final')) { e.preventDefault(); reveal(); } });
+      addEventListener('resize', function () { if (phase !== 'idle') resize(); });
+      return { play: play };
+    })();
+    function playIntro() { Intro.play(); }
+
+    /* ---------- 모달 ---------- */
+    var lastFocus = null;
+    function openModal(m) {
+      lastFocus = document.activeElement;
+      m.classList.add('open'); m.setAttribute('aria-hidden', 'false');
+      var c = m.querySelector('[data-close]'); if (c) c.focus();
+    }
+    function closeModal(m) {
+      if (!m.classList.contains('open')) return;
+      m.classList.remove('open'); m.setAttribute('aria-hidden', 'true');
+      if (m.id === 'video-modal') { var f = m.querySelector('iframe'); if (f) f.remove(); } // 닫으면 영상 정지
+      setNav('home');
+      if (lastFocus && lastFocus.focus) lastFocus.focus();
+    }
+    function closeAll() { closeModal($('video-modal')); closeModal($('rp-modal')); }
+    document.querySelectorAll('.modal').forEach(function (m) {
+      m.addEventListener('click', function (e) { if (e.target === m || e.target.closest('[data-close]')) closeModal(m); });
+    });
+    addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAll(); });
+
+    function ytId(raw) {
+      var s = String(raw || '').trim();
+      if (/^[\w-]{11}$/.test(s)) return s;
+      var m = s.match(/(?:[?&]v=|youtu\.be\/|\/shorts\/|\/embed\/|\/live\/)([\w-]{11})/);
+      return m ? m[1] : '';
+    }
+    function openVideo() {
+      goHome(); setNav('movie');
+      var m = $('video-modal'), box = m.querySelector('.frame-box'), id = ytId(CFG.youtubeUrl);
+      $('video-empty').style.display = id ? 'none' : '';
+      if (id && !box.querySelector('iframe')) {
+        var f = document.createElement('iframe');
+        f.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0&playsinline=1';
+        f.title = '2026 중대부고 2학년 8반 학급 뮤비';
+        f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+        f.allowFullscreen = true;
+        f.referrerPolicy = 'strict-origin-when-cross-origin';
+        box.appendChild(f);
+      }
+      openModal(m);
+    }
+
+    var rpLoaded = false;
+    function openRolling() {
+      goHome(); setNav('rolling');
+      var m = $('rp-modal'), box = m.querySelector('.frame-box'), st = $('rp-status');
+      var url = String(CFG.rollingPaperUrl || '').trim();
+      var nt = $('rp-newtab');
+      if (!url) {
+        nt.style.display = 'none';
+        st.innerHTML = '<span style="font-size:36px">💌</span><strong>아직 롤링페이퍼 주소가 등록되지 않았어요</strong>' +
+          '<span>index.html 위쪽 SITE_CONFIG의 rollingPaperUrl에 주소를 넣어주세요.</span>';
+      } else {
+        nt.style.display = ''; nt.href = url;
+        if (!rpLoaded) {   // 한 번 불러오면 닫았다 열어도 작성 중인 내용이 유지됨
+          var f = document.createElement('iframe');
+          f.title = '우리 반 롤링페이퍼';
+          f.allow = 'clipboard-write; fullscreen';
+          f.style.opacity = '0';
+          f.onload = function () { f.style.opacity = '1'; st.style.display = 'none'; };
+          f.src = url;
+          box.appendChild(f);
+          rpLoaded = true;
+        }
+      }
+      openModal(m);
+    }
+
+    tablet.addEventListener('click', openVideo);
+    card.addEventListener('click', openRolling);
+    $('brand-btn').addEventListener('click', function () { closeAll(); goHome(); });
+    $('replay-intro-btn').addEventListener('click', playIntro);
+    document.querySelectorAll('.pill').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var t = b.dataset.nav;
+        if (t === 'home') { closeAll(); goHome(); }
+        else if (t === 'movie') openVideo();
+        else if (t === 'rolling') openRolling();
+      });
+    });
+
+    /* ---------- 시작 ---------- */
+    addEventListener('resize', layout);
+    bg.addEventListener('load', layout);
+    layout();
+    requestAnimationFrame(frame);
+    if (bg.complete) layout();
+    playIntro();
+  })();
+  </script>
+</body>
+</html>
