@@ -21,7 +21,7 @@
 
       // 롤링페이퍼 페이지 주소 (Firebase 연결된 롤링페이퍼 페이지)
       // 같은 저장소 안에 두었다면 'rolling/index.html' 처럼 상대 경로도 됩니다.
-      rollingPaperUrl: '',
+      rollingPaperUrl: 'card.html',
 
       // 창밖 눈 효과
       snowDensity: 1.0,  // 0.4 ~ 2.0
@@ -627,6 +627,12 @@
       if (!m.classList.contains('open')) return;
       m.classList.remove('open'); m.setAttribute('aria-hidden', 'true');
       if (m.id === 'video-modal') { var f = m.querySelector('iframe'); if (f) f.remove(); } // 닫으면 영상 정지
+      if (m.id === 'rp-modal') {   // 닫으면 롤링페이퍼 안의 음악 정지 (작성 중인 내용은 유지)
+        try {
+          var rf = m.querySelector('iframe');
+          if (rf && rf.contentDocument) rf.contentDocument.querySelectorAll('audio, video').forEach(function (a) { a.pause(); });
+        } catch (e) {}
+      }
       setNav('home');
       if (lastFocus && lastFocus.focus) lastFocus.focus();
     }
